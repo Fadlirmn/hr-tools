@@ -1,7 +1,7 @@
 /**
  * Shared email helper. Mengirim lewat Kurma Mail (email-company), bukan
- * SMTP langsung — hr-tools join Docker network yang sama (email-custom_default)
- * jadi panggil nama service internal (default: http://email_web:3000), tanpa
+ * SMTP langsung — hr-tools join Docker network yang sama (kurma-mail)
+ * jadi panggil nama service internal (default: http://email_app:8000), tanpa
  * expose port tambahan ke publik.
  *
  * Auth: header X-API-Key (lihat EMAIL_SERVICE_API_KEY di Kurma Mail), bukan
@@ -11,7 +11,7 @@
  * men-treat email sebagai best-effort (try/catch, tidak pernah blocking
  * penyimpanan data utama).
  */
-const EMAIL_SERVICE_URL = process.env.EMAIL_SERVICE_URL || 'http://email_web:3000'
+const EMAIL_SERVICE_URL = process.env.EMAIL_SERVICE_URL || 'http://email_app:8000'
 const EMAIL_SERVICE_API_KEY = process.env.EMAIL_SERVICE_API_KEY || ''
 
 export type BroadcastRecipient = string | { email: string; name?: string; vars?: Record<string, string> }

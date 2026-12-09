@@ -22,7 +22,7 @@ services:
       - DEV_USER_EMAIL=${DEV_USER_EMAIL}
       - DEV_USER_PASSWORD=${DEV_USER_PASSWORD}
       - HR_NOTIFY_EMAIL=${HR_NOTIFY_EMAIL}
-      - EMAIL_SERVICE_URL=${EMAIL_SERVICE_URL:-http://email_web:3000}
+      - EMAIL_SERVICE_URL=${EMAIL_SERVICE_URL:-http://email_app:8000}
       - EMAIL_SERVICE_API_KEY=${EMAIL_SERVICE_API_KEY}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - CV_AI_BASE_URL=${CV_AI_BASE_URL:-}
@@ -41,10 +41,10 @@ services:
       - email_net
 
 networks:
-  # Join network Docker Compose yang SUDAH ADA punya Kurma Mail (email-company),
-  # supaya bisa panggil http://email_web:3000 langsung tanpa expose port
-  # tambahan ke publik. Nama network ini otomatis dibuat Compose dari nama
-  # folder project email-company ("email-custom") + "_default".
+  # Join network Docker yang SUDAH ADA punya Kurma Mail (dibuat compose
+  # kurma-mail), supaya bisa panggil http://email_app:8000 langsung tanpa
+  # expose port ke publik. Jangan lewat email_proxy: Kurma Mail hanya
+  # menerima host email_app atau host APP_URL-nya, selain itu 400.
   email_net:
-    name: email-custom_default
+    name: kurma-mail
     external: true
