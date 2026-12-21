@@ -13,6 +13,7 @@ interface AppUser {
   nama: string
   created_at: string
   last_sign_in_at: string | null
+  sso_linked: boolean
 }
 
 // Chip role — kelas .chip yang sama dengan halaman lain
@@ -175,6 +176,20 @@ export default function UsersPage() {
     await load()
   }
 
+  const unlinkSso = async (u: AppUser) => {
+    if (!confirm(`Lepas tautan SSO "${u.email}"?\nLogin SSO berikutnya akan menautkan ulang lewat email akun.`)) return
+    setSaving(u.id)
+    const res = await fetch('/api/manage-user', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: u.id }),
+    })
+    const data = await res.json().catch(() => ({}))
+    setSaving(null)
+    if (!res.ok) alert(data.error || 'Gagal melepas SSO.')
+    await load()
+  }
+
   // Aturan yang sama dengan API: tidak bisa hapus/ubah role akun sendiri;
   // HR tidak bisa hapus/ubah role/password akun Admin Dev, dan tidak bisa memberi role Dev.
   const isSelf = (u: AppUser) => u.id === myId
@@ -242,10 +257,23 @@ export default function UsersPage() {
                     </td>
                     <td className="nowrap">
                       <span className={`chip ${roleInfo.cls}`} title={roleInfo.title}>{roleInfo.label}</span>
+                      {u.sso_linked && (
+                        <span className="chip violet" title="Sudah login lewat SSO Kurma" style={{ marginLeft: 6 }}>SSO</span>
+                      )}
                     </td>
                     <td className="hint nowrap">{fmtDate(u.created_at)}</td>
                     <td className="hint nowrap">{fmtDate(u.last_sign_in_at)}</td>
                     <td className="actions">
+                      {u.sso_linked && (
+                        <button
+                          className="btn sm"
+                          onClick={() => unlinkSso(u)}
+                          disabled={saving === u.id || isProtected(u)}
+                          title={isProtected(u) ? 'Akun Admin Dev hanya bisa diubah oleh Dev' : 'Lepas tautan SSO'}
+                        >
+                          Lepas SSO
+                        </button>
+                      )}
                       <button
                         className="btn sm icon-btn"
                         onClick={() => openEditModal(u)}

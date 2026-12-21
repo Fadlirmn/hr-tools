@@ -35,14 +35,14 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 
 const COOKIE_SECURE = process.env.NODE_ENV === 'production'
 
-export async function setSession(userId: string, role: UserRole) {
-  const token = await createSessionToken(userId, role)
+export async function setSession(userId: string, role: UserRole, duration = SESSION_DURATION) {
+  const token = await createSessionToken(userId, role, duration)
   const cookieStore = await cookies()
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: COOKIE_SECURE,
     sameSite: 'lax',
-    maxAge: SESSION_DURATION / 1000,
+    maxAge: duration / 1000,
     path: '/',
   })
 }

@@ -10,6 +10,7 @@ import type { UserRole } from './types'
 
 const SESSION_SECRET = process.env.SESSION_SECRET || 'fallback-secret-key-at-least-32-chars-long'
 export const SESSION_DURATION = 7 * 24 * 60 * 60 * 1000 // 7 hari
+export const SSO_SESSION_DURATION = 12 * 60 * 60 * 1000 // 12 jam, sama dengan batas sesi Authelia
 
 function toHex(buffer: ArrayBuffer): string {
   return Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('')
@@ -41,8 +42,8 @@ export interface TokenClaims {
   role: UserRole
 }
 
-export async function createSessionToken(userId: string, role: UserRole): Promise<string> {
-  const expiresAt = Date.now() + SESSION_DURATION
+export async function createSessionToken(userId: string, role: UserRole, duration = SESSION_DURATION): Promise<string> {
+  const expiresAt = Date.now() + duration
   const payload = `${userId}.${role}.${expiresAt}`
   const signature = await hmacSign(payload)
   return `${payload}.${signature}`

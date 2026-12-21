@@ -23,7 +23,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const res = await query(
-    `SELECT id, email, role, nama, created_at, last_sign_in_at FROM users ORDER BY created_at DESC`
+    `SELECT id, email, role, nama, created_at, last_sign_in_at, (sso_subject IS NOT NULL) AS sso_linked FROM users ORDER BY created_at DESC`
   )
   return NextResponse.json({ users: res.rows })
 }
@@ -124,6 +124,24 @@ export async function PUT(req: Request) {
   )
 
   return NextResponse.json({ ok: true, user: res.rows[0] })
+}
+
+// PATCH /api/manage-user — lepas tautan SSO Kurma. Login SSO berikutnya menautkan ulang lewat email.
+export async function PATCH(req: Request) {
+  const user = await verifyAdmin()
+  if (!user) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+  const { userId } = await req.json().catch(() => ({}))
+  if (!userId) return NextResponse.json({ error: 'userId required' }, { status: 400 })
+
+  const target = await getTarget(userId)
+  if (!target) return NextResponse.json({ error: 'User tidak ditemukan' }, { status: 404 })
+  if (target.role === 'dev' && user.role !== 'dev') {
+    return NextResponse.json({ error: 'HR tidak bisa mengubah akun Admin Dev' }, { status: 403 })
+  }
+
+  await query('UPDATE users SET sso_subject = NULL WHERE id = $1', [userId])
+  return NextResponse.json({ ok: true })
 }
 
 // DELETE /api/manage-user — delete a user (hard delete)

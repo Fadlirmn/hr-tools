@@ -20,6 +20,10 @@ CREATE TABLE IF NOT EXISTS users (
   last_sign_in_at TIMESTAMPTZ DEFAULT NULL
 );
 
+-- Login SSO Kurma (Authelia OIDC): claim `sub`, ditautkan saat login SSO pertama lewat email akun HR.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS sso_subject TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS users_sso_subject_idx ON users(sso_subject) WHERE sso_subject IS NOT NULL;
+
 -- Password reset tokens — menggantikan Supabase resetPasswordForEmail.
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   token TEXT PRIMARY KEY,

@@ -124,6 +124,19 @@ Di Supabase dashboard:
 4. Link tersalin ke clipboard — kirim ke kandidat
 5. Kandidat buka link → buat password → login lihat dashboard sendiri
 
+## Login SSO Kurma (HR)
+
+Opsional. Tombol "Masuk dengan SSO Kurma" muncul kalau `OIDC_*` terisi; login password tetap jalan. Kandidat tidak pakai SSO.
+
+1. Di server SSO (repo SSO-kurma): klien `hr-tools`, redirect `<APP_URL>/api/auth/sso/callback`, hanya grup `hr_tools`. Secret: `./scripts/generate-secrets.sh oidc:hr_tools`.
+2. `.env`: `OIDC_ISSUER=https://auth.kurmagroup.biz.id`, `OIDC_CLIENT_ID=hr-tools`, `OIDC_CLIENT_SECRET=<isi berkas oidc_hr_tools_client_secret>`. `APP_URL` harus sama dengan host di redirect.
+3. `docker compose up -d --build`.
+
+- Login SSO pertama menautkan akun HR/dev yang emailnya sama dengan email SSO. Email SSO tanpa akun HR ditolak; akun tetap dibuat di menu Users.
+- Sesi SSO 12 jam, sesi password 7 hari. Menu Users menampilkan tanda SSO dan tombol **Lepas SSO**.
+- Offboarding: keluarkan dari SSO **dan** hapus/ubah akunnya di sini (password tetap bisa dipakai).
+- Matikan: kosongkan `OIDC_ISSUER`, lalu restart.
+
 ## Deploy ke Vercel
 
 ### Via GitHub (rekomendasi)
